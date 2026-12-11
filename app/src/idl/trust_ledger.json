@@ -8,6 +8,30 @@
   },
   "instructions": [
     {
+      "name": "accept_contract",
+      "discriminator": [
+        217,
+        254,
+        164,
+        16,
+        244,
+        59,
+        30,
+        81
+      ],
+      "accounts": [
+        {
+          "name": "contract",
+          "writable": true
+        },
+        {
+          "name": "freelancer",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "approve_milestone",
       "discriminator": [
         145,
@@ -979,6 +1003,16 @@
       "code": 6028,
       "name": "InvalidTokenMint",
       "msg": "Invalid token mint for contract"
+    },
+    {
+      "code": 6029,
+      "name": "ContractAlreadyAccepted",
+      "msg": "Contract already has an assigned freelancer"
+    },
+    {
+      "code": 6030,
+      "name": "ContractNotAccepted",
+      "msg": "Contract has not been accepted by a freelancer yet"
     }
   ],
   "types": [

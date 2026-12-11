@@ -31,7 +31,7 @@ export default function HirePage() {
   const router = useRouter();
 
   const [options, setOptions] = useState<FreelancerOption[]>([]);
-  const [mode, setMode] = useState<"dropdown" | "paste">("dropdown");
+  const [mode, setMode] = useState<"invite" | "dropdown" | "paste">("invite");
   const [selectedWallet, setSelectedWallet] = useState("");
   const [pastedAddress, setPastedAddress] = useState("");
   const [currency, setCurrency] = useState<"SOL" | "USDC">("SOL");
@@ -63,7 +63,12 @@ export default function HirePage() {
       .catch(() => setOptions([]));
   }, [readOnlyProgram]);
 
-  const freelancerAddress = mode === "dropdown" ? selectedWallet : pastedAddress.trim();
+  const freelancerAddress =
+    mode === "invite"
+      ? SystemProgram.programId.toBase58()
+      : mode === "dropdown"
+      ? selectedWallet
+      : pastedAddress.trim();
 
   let freelancerPubkey: PublicKey | null = null;
   try {
@@ -73,7 +78,8 @@ export default function HirePage() {
   }
 
   const amount = Number(amountInput);
-  const isSelf = !!publicKey && !!freelancerPubkey && publicKey.equals(freelancerPubkey);
+  const isSelf =
+    mode !== "invite" && !!publicKey && !!freelancerPubkey && publicKey.equals(freelancerPubkey);
 
   // Limits based on currency
   const minEscrow = currency === "SOL" ? 0.01 : 1; // 0.01 SOL vs 1 USDC
@@ -236,24 +242,38 @@ export default function HirePage() {
         </div>
 
         <div>
-          <div className="mb-2 flex gap-4 text-sm">
+          <label className="text-sm text-alter-secondary mb-2 block font-medium">
+            Freelancer
+          </label>
+          <div className="mb-3 flex flex-wrap gap-4 text-sm">
+            <button
+              type="button"
+              onClick={() => setMode("invite")}
+              className={mode === "invite" ? "text-primary font-medium" : "text-alter-muted hover:text-alter-secondary"}
+            >
+              Shareable invite link
+            </button>
             <button
               type="button"
               onClick={() => setMode("dropdown")}
-              className={mode === "dropdown" ? "text-primary font-medium" : "text-alter-muted"}
+              className={mode === "dropdown" ? "text-primary font-medium" : "text-alter-muted hover:text-alter-secondary"}
             >
-              Pick a freelancer
+              Known freelancer
             </button>
             <button
               type="button"
               onClick={() => setMode("paste")}
-              className={mode === "paste" ? "text-primary font-medium" : "text-alter-muted"}
+              className={mode === "paste" ? "text-primary font-medium" : "text-alter-muted hover:text-alter-secondary"}
             >
-              Paste an address instead
+              Paste address
             </button>
           </div>
 
-          {mode === "dropdown" ? (
+          {mode === "invite" ? (
+            <div className="rounded-md border border-primary/30 bg-primary/5 px-3 py-3 text-sm text-alter-secondary">
+              No wallet address needed upfront. After you lock funds in escrow, you&apos;ll get a single link to send to your freelancer so they can accept and start work.
+            </div>
+          ) : mode === "dropdown" ? (
             options.length === 0 ? (
               <p className="rounded-md border border-border bg-elevated px-3 py-3 text-sm text-alter-muted">
                 No one has created a profile yet — paste an address instead.
@@ -384,7 +404,7 @@ export default function HirePage() {
 
         <button
           type="submit"
-          disabled={!canSubmit || status === "submitting"}
+          disabled={!canSubmit}
           className="neon-glow rounded-md bg-primary px-4 py-3 text-sm font-medium text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
         >
           {status === "submitting" ? "Locking funds…" : `Sign & lock ${currency} in escrow`}

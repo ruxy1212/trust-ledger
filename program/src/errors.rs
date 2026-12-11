@@ -60,5 +60,9 @@ pub enum CapstoneError {
     TokenAccountRequired,
     #[msg("Invalid token mint for contract")]
     InvalidTokenMint,
+    #[msg("Contract already has an assigned freelancer")]
+    ContractAlreadyAccepted,
+    #[msg("Contract has not been accepted by a freelancer yet")]
+    ContractNotAccepted,
 }
 

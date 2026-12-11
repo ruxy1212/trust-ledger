@@ -107,6 +107,7 @@ pub fn handler(ctx: Context<ResolveDispute>, index: u8, resolution: DisputeResol
     );
 
     let contract = &mut ctx.accounts.contract;
+    require!(contract.freelancer != Pubkey::default(), CapstoneError::ContractNotAccepted);
     require!(index < contract.milestone_count, CapstoneError::MilestoneOutOfRange);
 
     let status = contract.milestones[index as usize];

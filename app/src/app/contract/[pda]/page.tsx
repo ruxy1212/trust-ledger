@@ -36,6 +36,8 @@ export default function ContractPage({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [pendingIndex, setPendingIndex] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [accepting, setAccepting] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   let contractPda: PublicKey | null = null;
   try {
@@ -95,13 +97,39 @@ export default function ContractPage({
     return <p className="text-alter-muted text-center mt-50">Loading contract…</p>;
   }
 
+  const isUnassigned = contract.freelancer.equals(SystemProgram.programId);
+
   const role: Role = !publicKey
     ? "viewer"
     : publicKey.equals(contract.client)
     ? "client"
-    : publicKey.equals(contract.freelancer)
+    : !isUnassigned && publicKey.equals(contract.freelancer)
     ? "freelancer"
     : "viewer";
+
+  async function handleAcceptContract() {
+    if (!program || !publicKey || !contractPda) return;
+    setAccepting(true);
+    setActionError(null);
+    try {
+      await program.methods
+        .acceptContract()
+        .accounts({ contract: contractPda, freelancer: publicKey })
+        .rpc();
+      await reload();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to accept contract.");
+    } finally {
+      setAccepting(false);
+    }
+  }
+
+  function handleCopyInviteLink() {
+    if (typeof window === "undefined") return;
+    navigator.clipboard.writeText(window.location.href);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  }
 
   const completed = contract.milestones.filter(isMilestoneSettled).length;
 
@@ -230,7 +258,15 @@ export default function ContractPage({
           </p>
           <p className="mt-1 text-sm text-alter-secondary">
             Client: {shortAddress(contract.client)}{publicKey && publicKey.equals(contract.client) && " (You)"} → Freelancer:{" "}
-            {shortAddress(contract.freelancer)}{publicKey && publicKey.equals(contract.freelancer) && " (You)"} ·{" "}
+            {isUnassigned ? (
+              <span className="text-primary font-medium">Open invite (awaiting acceptance)</span>
+            ) : (
+              <>
+                {shortAddress(contract.freelancer)}
+                {publicKey && publicKey.equals(contract.freelancer) && " (You)"}
+              </>
+            )}{" "}
+            ·{" "}
             {contract.tokenMint
               ? `${(contract.amount.toNumber() / 1_000_000).toFixed(2)} Devnet USDC`
               : `${lamportsToSol(contract.amount).toFixed(4)} SOL`} total
@@ -241,7 +277,48 @@ export default function ContractPage({
 
       <MilestoneProgress totalMilestones={contract.milestoneCount} completed={completed} className="mb-8" />
 
-      {role === "viewer" && publicKey && (
+      {isUnassigned && role === "client" && (
+        <div className="mb-6 flex flex-col gap-3 rounded-lg border border-primary/40 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-medium text-alter-primary">Escrow funded — ready to share</p>
+            <p className="text-xs text-alter-secondary">
+              Send this link to your freelancer so they can review the milestones and accept.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleCopyInviteLink}
+            className="shrink-0 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white transition hover:bg-primary-hover"
+          >
+            {copiedLink ? "Copied link!" : "Copy invite link"}
+          </button>
+        </div>
+      )}
+
+      {isUnassigned && role !== "client" && (
+        <div className="mb-6 flex flex-col gap-3 rounded-lg border border-primary/40 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-medium text-alter-primary">You&apos;ve been invited to this contract</p>
+            <p className="text-xs text-alter-secondary">
+              Review the milestone scope and escrow amount below, then accept to bind your wallet as the freelancer.
+            </p>
+          </div>
+          {publicKey ? (
+            <button
+              type="button"
+              disabled={accepting || !program}
+              onClick={handleAcceptContract}
+              className="neon-glow shrink-0 rounded-md bg-primary px-4 py-2 text-xs font-medium text-white transition hover:bg-primary-hover disabled:opacity-40"
+            >
+              {accepting ? "Accepting…" : "Accept & Start Work"}
+            </button>
+          ) : (
+            <WalletMultiButton />
+          )}
+        </div>
+      )}
+
+      {!isUnassigned && role === "viewer" && publicKey && (
         <p className="mb-6 rounded-md border border-border bg-elevated px-4 py-3 text-sm text-alter-secondary">
           {"You're viewing this contract, but the connected wallet is neither the client nor the freelancer — nothing here is actionable for you."}
         </p>

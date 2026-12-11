@@ -1372,4 +1372,92 @@ describe("trust-ledger", () => {
       assert.include(err.toString(), "EscrowTooLarge");
     }
   });
+
+  it("supports open invite-link escrow via accept_contract", async () => {
+    const inviteContractId = new BN(Date.now() + 99999);
+    const openFreelancer = anchor.web3.SystemProgram.programId;
+
+    const [cPda] = anchor.web3.PublicKey.findProgramAddressSync(
+      [
+        Buffer.from("contract"),
+        client.publicKey.toBuffer(),
+        openFreelancer.toBuffer(),
+        inviteContractId.toArrayLike(Buffer, "le", 8),
+      ],
+      program.programId
+    );
+    const [vPda] = anchor.web3.PublicKey.findProgramAddressSync(
+      [Buffer.from("vault"), cPda.toBuffer()],
+      program.programId
+    );
+
+    await program.methods
+      .createContract(
+        inviteContractId,
+        new BN(anchor.web3.LAMPORTS_PER_SOL / 10),
+        1,
+        ["Deliver open-invite milestone"],
+        null
+      )
+      .accounts({
+        contract: cPda,
+        vault: vPda,
+        client: client.publicKey,
+        freelancer: openFreelancer,
+        systemProgram: anchor.web3.SystemProgram.programId,
+      } as any)
+      .rpc();
+
+    // Client cannot accept their own open contract
+    try {
+      await program.methods
+        .acceptContract()
+        .accounts({
+          contract: cPda,
+          freelancer: client.publicKey,
+        } as any)
+        .rpc();
+      assert.fail("Client should not be allowed to self-accept");
+    } catch (err: any) {
+      assert.include(err.toString(), "SelfContractNotAllowed");
+    }
+
+    // Freelancer accepts the open contract
+    await program.methods
+      .acceptContract()
+      .accounts({
+        contract: cPda,
+        freelancer: freelancer.publicKey,
+      } as any)
+      .signers([freelancer])
+      .rpc();
+
+    const updated = await (program.account as any).contract.fetch(cPda);
+    assert.isTrue(updated.freelancer.equals(freelancer.publicKey));
+
+    // Stranger cannot hijack an already-accepted contract
+    try {
+      await program.methods
+        .acceptContract()
+        .accounts({
+          contract: cPda,
+          freelancer: stranger.publicKey,
+        } as any)
+        .signers([stranger])
+        .rpc();
+      assert.fail("Second freelancer should not hijack accepted contract");
+    } catch (err: any) {
+      assert.include(err.toString(), "ContractAlreadyAccepted");
+    }
+
+    // Accepted freelancer can now submit the milestone
+    await program.methods
+      .submitMilestone(0, "https://github.com/org/repo/pull/42")
+      .accounts({
+        contract: cPda,
+        freelancer: freelancer.publicKey,
+      } as any)
+      .signers([freelancer])
+      .rpc();
+  });
 });

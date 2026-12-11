@@ -31,6 +31,10 @@ pub mod trust_ledger {
         create_contract::handler(ctx, contract_id, amount, milestone_count, milestone_descriptions, token_mint)
     }
 
+    pub fn accept_contract(ctx: Context<AcceptContract>) -> Result<()> {
+        accept_contract::handler(ctx)
+    }
+
     pub fn submit_milestone(
         ctx: Context<SubmitMilestone>,
         index: u8,
