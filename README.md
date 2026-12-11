@@ -89,6 +89,7 @@ npm test
 
 ### Upcoming (v3)
 - [ ] Automated Oracle settlement for ultra-high certainty disputes (>0.95)
+- [ ] Better github API usage
 - [ ] Public Reputation Query API for third-party marketplace integrations
 - [ ] Mainnet deployment, formal security audit, and production token list support
 
