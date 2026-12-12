@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey, SystemProgram } from "@solana/web3.js";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { useReadOnlyProgram } from "@/lib/anchor-client";
@@ -72,6 +72,11 @@ function ContractList({ items }: { items: ContractEntry[] }) {
     <ul className="flex flex-col gap-3">
       {items.map(({ publicKey, account }) => {
         const completed = account.milestones.filter(isMilestoneSettled).length;
+        const isUnassigned =
+          account.freelancer && new PublicKey(account.freelancer).equals(SystemProgram.programId);
+        const amountLabel = account.tokenMint
+          ? `${(account.amount.toNumber() / 1_000_000).toFixed(2)} USDC`
+          : `${lamportsToSol(account.amount).toFixed(4)} SOL`;
 
         return (
           <li key={publicKey.toBase58()}>
@@ -79,9 +84,16 @@ function ContractList({ items }: { items: ContractEntry[] }) {
               href={`/contract/${publicKey.toBase58()}`}
               className="glass-card flex items-center justify-between rounded-lg px-4 py-3"
             >
-              <span className="font-mono text-xs text-alter-muted">{shortAddress(publicKey, 6)}</span>
+              <span className="flex items-center gap-2 font-mono text-xs text-alter-muted">
+                {shortAddress(publicKey, 6)}
+                {isUnassigned && (
+                  <span className="rounded bg-primary/15 px-1.5 py-0.5 font-sans text-[10px] font-medium text-primary">
+                    Open invite
+                  </span>
+                )}
+              </span>
               <span className="text-sm text-alter-secondary">
-                {completed}/{account.milestoneCount} milestones · {lamportsToSol(account.amount).toFixed(4)} SOL
+                {completed}/{account.milestoneCount} milestones · {amountLabel}
               </span>
             </Link>
           </li>

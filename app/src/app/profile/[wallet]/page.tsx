@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
-import { useConnection } from "@solana/wallet-adapter-react";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { useReadOnlyProgram } from "@/lib/anchor-client";
 import { deriveProfilePda, deriveReputationPda, deriveBadgeMintPda } from "@/lib/pda";
 import { shortAddress } from "@/lib/format";
@@ -21,6 +21,7 @@ export default function ProfilePage({
   const router = useRouter();
   const program = useReadOnlyProgram();
   const { connection } = useConnection();
+  const { publicKey } = useWallet();
 
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [completedCount, setCompletedCount] = useState(0);
@@ -29,6 +30,7 @@ export default function ProfilePage({
   const [reputationScore, setReputationScore] = useState<BN | undefined>(undefined);
   const [hasBadge, setHasBadge] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [copiedProfileLink, setCopiedProfileLink] = useState(false);
 
   let walletPubkey: PublicKey | null = null;
   try {
@@ -111,12 +113,34 @@ export default function ProfilePage({
       </div>
 
       {!displayName && (
-        <p className="mt-4 text-sm text-alter-secondary">
-          This wallet has not created a public profile yet, but the reputation counts above are
-          read directly from on-chain data and are accurate.
-        </p>
+        <div className="mt-4 space-y-3">
+          <p className="text-sm text-alter-secondary">
+            This wallet has not claimed a display name yet, but the reputation metrics above are
+            read directly from on-chain data.
+          </p>
+          {publicKey && publicKey.equals(walletPubkey) && (
+            <Link
+              href="/profile/create"
+              className="inline-block rounded-md border border-primary/40 bg-primary/10 px-4 py-2 text-xs font-medium text-primary transition hover:bg-primary/20"
+            >
+              Claim a display name (optional)
+            </Link>
+          )}
+        </div>
       )}
       <div className="flex flex-wrap items-center justify-center py-8 gap-4">
+        <button
+          type="button"
+          onClick={() => {
+            if (typeof window === "undefined") return;
+            navigator.clipboard.writeText(window.location.href);
+            setCopiedProfileLink(true);
+            setTimeout(() => setCopiedProfileLink(false), 2000);
+          }}
+          className="glass-card rounded-md px-6 py-3 text-sm font-medium text-alter-primary cursor-pointer"
+        >
+          {copiedProfileLink ? "Copied profile link!" : "Copy profile link"}
+        </button>
         <Link
           href="/dashboard"
           className="neon-glow rounded-md bg-primary px-6 py-3 text-sm font-medium text-white transition hover:bg-primary-hover"

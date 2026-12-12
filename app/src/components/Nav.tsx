@@ -20,10 +20,10 @@ export function Nav() {
             Hire
           </Link>
           <Link
-            href="/profile/create"
+            href={publicKey ? `/profile/${publicKey.toBase58()}` : "/profile/create"}
             className="hover:text-alter-primary"
           >
-            I&apos;m a freelancer
+            My Reputation
           </Link>
           {publicKey && (
             <Link href="/dashboard" className="hover:text-alter-primary">Dashboard</Link>

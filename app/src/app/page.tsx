@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TrustPulse } from "@/components/TrustPulse";
+import { HomeCtas } from "@/components/HomeCtas";
 
 export default function HomePage() {
   return (
@@ -17,20 +18,7 @@ export default function HomePage() {
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-4">
-        <Link
-          href="/hire"
-          className="neon-glow rounded-md bg-primary px-6 py-3 text-sm font-medium text-white transition hover:bg-primary-hover"
-        >
-          I&apos;m hiring
-        </Link>
-        <Link
-          href="/profile/create"
-          className="glass-card rounded-md px-6 py-3 text-sm font-medium text-alter-primary"
-        >
-          I&apos;m a freelancer
-        </Link>
-      </div>
+      <HomeCtas />
 
       <p className="font-mono text-xs text-alter-muted">
         Devnet — funds are test SOL, contracts are real transactions.
