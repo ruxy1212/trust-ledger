@@ -301,7 +301,7 @@ function MilestoneRow({
                 value={deliverableDraft}
                 onChange={(e) => setDeliverableDraft(e.target.value)}
                 maxLength={200}
-                placeholder="GitHub commit hash, PR link, or preview URL (e.g. https://github.com/...)"
+                placeholder="Live preview URL, Loom, Figma, doc, or GitHub PR/commit link"
                 className="w-full rounded-sm border border-border bg-elevated p-2 text-sm text-alter-primary outline-none focus-visible:border-primary"
               />
               <div className="flex gap-2">
@@ -350,7 +350,7 @@ function MilestoneRow({
                 value={reasonDraft}
                 onChange={(e) => setReasonDraft(e.target.value)}
                 maxLength={200}
-                placeholder="What needs to change? (visible to the freelancer, max 200 chars)"
+                placeholder="Which milestone requirement wasn't met? (visible to freelancer, max 200 chars)"
                 className="w-full rounded-sm border border-border bg-elevated p-2 text-sm text-alter-primary outline-none focus-visible:border-primary"
                 rows={2}
               />

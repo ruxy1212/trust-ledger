@@ -197,7 +197,7 @@ export async function POST(req: Request) {
 Evaluate the case and provide your impartial verdict, certainty score (0.00 - 1.00), and findings JSON.`;
 
     const completion = await client.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: process.env.OPEN_AI_MODEL || "gpt-4o-mini",
       temperature: 0.1,
       messages: [
         { role: "system", content: ARBITER_SYSTEM_PROMPT },

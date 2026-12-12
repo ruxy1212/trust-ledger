@@ -113,7 +113,7 @@ export function ArbiterCard({
         <div className="flex items-center gap-2">
           <span className="flex h-2 w-2 rounded-full bg-purple-400 animate-pulse" />
           <h4 className="text-xs font-semibold uppercase tracking-wider text-purple-300">
-            AI Arbiter Engine
+            Neutral AI Mediator
           </h4>
         </div>
         {!evaluation && !loading && (
@@ -122,7 +122,7 @@ export function ArbiterCard({
             disabled={isPending || role === "viewer"}
             className="rounded bg-purple-600 px-3 py-1 text-xs font-medium text-white transition hover:bg-purple-500 disabled:opacity-50 cursor-pointer"
           >
-            Run AI Analysis
+            Request Mediation
           </button>
         )}
       </div>
@@ -131,7 +131,7 @@ export function ArbiterCard({
         <div className="py-6 text-center">
           <div className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-purple-400 border-t-transparent" />
           <p className="mt-2 text-xs text-alter-secondary">
-            Inspecting GitHub deliverable diff, scope specs, and dispute claims…
+            Reviewing milestone scope, submitted proof, and dispute claims…
           </p>
         </div>
       )}
@@ -152,7 +152,7 @@ export function ArbiterCard({
             {/* Header / Certainty Gauge */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-xs text-alter-muted">Recommended Verdict</p>
+                <p className="text-xs text-alter-muted">Suggested Outcome</p>
                 <p className="text-sm font-semibold text-alter-primary">{verdictLabel}</p>
               </div>
               <div className={`rounded border px-2.5 py-1 text-xs font-mono font-medium ${scoreColor}`}>
@@ -186,10 +186,13 @@ export function ArbiterCard({
                   disabled={isPending}
                   className="rounded bg-primary px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-primary-hover disabled:opacity-50 cursor-pointer shadow-sm"
                 >
-                  Accept & Settle On-Chain
+                  Agree &amp; Settle On-Chain
                 </button>
               )}
             </div>
+            <p className="text-[11px] text-alter-muted">
+              AI mediation is advisory. Funds only move on-chain when a party concedes or both agree to a 50/50 split.
+            </p>
           </motion.div>
         )}
       </AnimatePresence>
