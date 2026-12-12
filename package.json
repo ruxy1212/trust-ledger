@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "ts-mocha -p ./tsconfig.json -t 1000000 tests/**/trust-ledger.ts"
+    "test": "ts-mocha -p ./tsconfig.json -t 1000000 tests/**/*.test.ts"
   },
   "devDependencies": {
     "@codama/renderers-js": "^2.3.0",

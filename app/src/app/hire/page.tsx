@@ -21,6 +21,8 @@ import {
   createIdempotentAtaInstruction,
   usdcToUnits,
 } from "@/lib/tokens";
+import { validateHireForm } from "@/lib/hire-validation";
+import { MilestoneSpecEditor } from "@/components/MilestoneSpecEditor";
 import BN from "bn.js";
 
 export default function HirePage() {
@@ -81,17 +83,20 @@ export default function HirePage() {
   const isSelf =
     mode !== "invite" && !!publicKey && !!freelancerPubkey && publicKey.equals(freelancerPubkey);
 
-  // Limits based on currency
-  const minEscrow = currency === "SOL" ? 0.01 : 1; // 0.01 SOL vs 1 USDC
-  const maxEscrow = currency === "SOL" ? 100 : 50_000; // 100 SOL vs 50,000 USDC
-  const minMilestonePayout = currency === "SOL" ? 0.002 : 0.2; // 0.002 SOL vs 0.2 USDC
-
-  const isAmountTooLow = amount < minEscrow;
-  const isAmountTooHigh = amount > maxEscrow;
-  const isMilestonePayoutTooLow = milestoneCount > 0 && amount / milestoneCount < minMilestonePayout;
-  const hasValidDescriptions =
-    milestoneDescriptions.length === milestoneCount &&
-    milestoneDescriptions.every((d) => d.trim().length > 0 && d.trim().length <= 100);
+  const {
+    minEscrow,
+    maxEscrow,
+    minMilestonePayout,
+    isAmountTooLow,
+    isAmountTooHigh,
+    isMilestonePayoutTooLow,
+    hasValidDescriptions,
+  } = validateHireForm({
+    amount,
+    currency,
+    milestoneCount,
+    milestoneDescriptions,
+  });
 
   const canSubmit =
     status !== "submitting" &&
@@ -349,45 +354,18 @@ export default function HirePage() {
           </p>
         )}
 
-        <label className="flex flex-col gap-2 text-sm text-alter-secondary">
-          Number of milestones (1–10)
-          <input
-            type="number"
-            min={1}
-            max={10}
-            value={milestoneCount}
-            onChange={(e) => handleMilestoneCountChange(Number(e.target.value))}
-            className="rounded-md border border-border bg-elevated px-3 py-2 font-mono text-alter-primary outline-none focus-visible:border-primary"
-          />
-        </label>
-
-        <div className="flex flex-col gap-2">
-          <label className="text-sm text-alter-secondary">
-            Milestone scope specifications
-          </label>
-          <div className="flex flex-col gap-2">
-            {milestoneDescriptions.map((desc, idx) => (
-              <div key={idx} className="flex items-center gap-2">
-                <span className="font-mono text-xs text-alter-muted w-6">#{idx + 1}</span>
-                <input
-                  type="text"
-                  maxLength={100}
-                  value={desc}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setMilestoneDescriptions((prev) => {
-                      const updated = [...prev];
-                      updated[idx] = val;
-                      return updated;
-                    });
-                  }}
-                  placeholder={`Requirements for milestone #${idx + 1} (max 100 chars)`}
-                  className="w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-alter-primary outline-none focus-visible:border-primary"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
+        <MilestoneSpecEditor
+          milestoneCount={milestoneCount}
+          milestoneDescriptions={milestoneDescriptions}
+          onCountChange={handleMilestoneCountChange}
+          onDescriptionChange={(idx, val) =>
+            setMilestoneDescriptions((prev) => {
+              const updated = [...prev];
+              updated[idx] = val;
+              return updated;
+            })
+          }
+        />
         {isMilestonePayoutTooLow && !isAmountTooLow && (
           <p className="text-xs text-error">
             Each milestone payout must be at least {minMilestonePayout} {currency}.
