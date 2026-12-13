@@ -81,9 +81,9 @@ function evaluateDisputeHeuristically(evidence: DisputeEvidence): ArbiterVerdict
 }
 
 export async function POST(req: Request) {
-  let body: any;
+  let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    body = (await req.json()) as Record<string, unknown>;
   } catch {
     return NextResponse.json(
       { error: "Invalid JSON in request body." },
@@ -153,9 +153,10 @@ export async function POST(req: Request) {
   let evidence: DisputeEvidence;
   try {
     evidence = await collectDisputeEvidence(contractAddress, milestoneIndex);
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
     return NextResponse.json(
-      { error: `Failed to collect dispute evidence: ${err.message || String(err)}` },
+      { error: `Failed to collect dispute evidence: ${msg}` },
       { status: 400 }
     );
   }
@@ -221,14 +222,15 @@ Evaluate the case and provide your impartial verdict, certainty score (0.00 - 1.
       verdict: verdictParsed,
       engine: "openai-gpt-4o",
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     // If OpenAI call fails or times out, fallback to heuristic verdict rather than crashing
+    const msg = err instanceof Error ? err.message : String(err);
     const heuristicVerdict = evaluateDisputeHeuristically(evidence);
     return NextResponse.json({
       evidence,
       verdict: heuristicVerdict,
       engine: "heuristic-fallback",
-      warning: `LLM evaluation unavailable (${err.message || String(err)}); used deterministic evaluation engine.`,
+      warning: `LLM evaluation unavailable (${msg}); used deterministic evaluation engine.`,
     });
   }
 }

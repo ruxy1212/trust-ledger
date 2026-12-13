@@ -1,5 +1,5 @@
 import type { PublicKey } from "@solana/web3.js";
-import type { Program } from "@anchor-lang/core";
+import type { Idl, Program } from "@anchor-lang/core";
 import type { GetProgramAccountsFilter } from "@solana/web3.js";
 import type BN from "bn.js";
 
@@ -37,7 +37,18 @@ export interface ReputationRecordAccount {
   reputationScore: BN;
 }
 
-type AnyProgram = Program<any>;
+type TypedProgram = Program<Idl>;
+
+interface ProgramAccountNamespace {
+  contract: ContractClient;
+  freelancerProfile: FreelancerProfileClient;
+  reputationRecord: ReputationRecordClient;
+  protocolConfig: ProtocolConfigClient;
+}
+
+function accountNs(program: TypedProgram): ProgramAccountNamespace {
+  return program.account as unknown as ProgramAccountNamespace;
+}
 
 interface FreelancerProfileClient {
   fetchNullable(address: PublicKey | string): Promise<FreelancerProfileAccount | null>;
@@ -87,16 +98,16 @@ interface ContractClient {
   ): Promise<{ publicKey: PublicKey; account: ContractAccount }[]>;
 }
 
-export function contracts(program: AnyProgram): ContractClient {
-  return (program.account as any).contract;
+export function contracts(program: TypedProgram): ContractClient {
+  return accountNs(program).contract;
 }
 
-export function freelancerProfiles(program: AnyProgram): FreelancerProfileClient {
-  return (program.account as any).freelancerProfile;
+export function freelancerProfiles(program: TypedProgram): FreelancerProfileClient {
+  return accountNs(program).freelancerProfile;
 }
 
-export function reputationRecords(program: AnyProgram): ReputationRecordClient {
-  return (program.account as any).reputationRecord;
+export function reputationRecords(program: TypedProgram): ReputationRecordClient {
+  return accountNs(program).reputationRecord;
 }
 
 export interface ProtocolConfigAccount {
@@ -111,6 +122,6 @@ interface ProtocolConfigClient {
   fetchNullable(address: PublicKey | string): Promise<ProtocolConfigAccount | null>;
 }
 
-export function protocolConfigs(program: AnyProgram): ProtocolConfigClient {
-  return (program.account as any).protocolConfig;
+export function protocolConfigs(program: TypedProgram): ProtocolConfigClient {
+  return accountNs(program).protocolConfig;
 }

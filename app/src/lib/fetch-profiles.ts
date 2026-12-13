@@ -1,5 +1,5 @@
 import BN from "bn.js";
-import { Program } from "@anchor-lang/core";
+import { Idl, Program } from "@anchor-lang/core";
 import { PublicKey } from "@solana/web3.js";
 import { freelancerProfiles, reputationRecords } from "../types/accounts";
 import { deriveReputationPda } from "./pda";
@@ -21,7 +21,7 @@ export type FreelancerOption = {
  * 0/0 here, not an error.
  */
 export async function fetchFreelancerOptions(
-  program: Program<any>
+  program: Program<Idl>
 ): Promise<FreelancerOption[]> {
   const profiles = await freelancerProfiles(program).all();
   if (profiles.length === 0) return [];

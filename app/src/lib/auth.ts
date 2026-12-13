@@ -85,15 +85,19 @@ export function verifyWalletAuth(params: VerifyWalletAuthParams): AuthVerificati
     }
 
     return { valid: true, wallet: pubkey.toBase58() };
-  } catch (err: any) {
-    return { valid: false, error: `Verification error: ${err.message || String(err)}` };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return { valid: false, error: `Verification error: ${msg}` };
   }
 }
 
 /**
  * Extracts authentication details from request headers or body payload.
  */
-export function extractWalletAuth(req: Request, body?: any): VerifyWalletAuthParams | null {
+export function extractWalletAuth(
+  req: Request,
+  body?: Record<string, unknown>
+): VerifyWalletAuthParams | null {
   const headerWallet = req.headers.get("x-wallet-address");
   const headerSig = req.headers.get("x-wallet-signature");
   const headerTs = req.headers.get("x-wallet-timestamp");
@@ -107,11 +111,16 @@ export function extractWalletAuth(req: Request, body?: any): VerifyWalletAuthPar
     };
   }
 
-  if (body?.auth?.wallet && body?.auth?.signature && body?.auth?.timestamp) {
+  const auth = body?.auth as Record<string, unknown> | undefined;
+  if (
+    typeof auth?.wallet === "string" &&
+    typeof auth?.signature === "string" &&
+    (typeof auth?.timestamp === "number" || typeof auth?.timestamp === "string")
+  ) {
     return {
-      wallet: body.auth.wallet,
-      signature: body.auth.signature,
-      timestamp: Number(body.auth.timestamp),
+      wallet: auth.wallet,
+      signature: auth.signature,
+      timestamp: Number(auth.timestamp),
     };
   }
 

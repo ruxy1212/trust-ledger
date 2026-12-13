@@ -223,11 +223,16 @@ export default function ContractPage({
     const badgeMintPda = deriveBadgeMintPda(contract.freelancer);
     const badgeTokenAccount = deriveBadgeTokenAccount(contract.freelancer);
 
-    const resolutionArg = { [resolution]: {} };
+    type DisputeResolutionArg =
+      | { releaseToFreelancer: Record<string, never> }
+      | { refundToClient: Record<string, never> }
+      | { split: Record<string, never> };
+
+    const resolutionArg = { [resolution]: {} } as DisputeResolutionArg;
 
     await runAction(index, () =>
       program.methods
-        .resolveDispute(index, resolutionArg as any)
+        .resolveDispute(index, resolutionArg)
         .accounts({
           contract: contractPda,
           vault: vaultPda,

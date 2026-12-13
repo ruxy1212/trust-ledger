@@ -49,9 +49,9 @@ function isBareSolanaAddress(text: string): string | null {
 
 export async function POST(req: Request) {
   // 1. Parse and validate JSON request payload
-  let body: any;
+  let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    body = (await req.json()) as Record<string, unknown>;
   } catch {
     return NextResponse.json(
       { error: "Invalid JSON in request body." },
@@ -107,9 +107,10 @@ export async function POST(req: Request) {
         reply: parsed.reputationSummary ?? parsed.error,
         viaModel: false,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
       return NextResponse.json(
-        { error: `Failed to fetch reputation: ${err.message}` },
+        { error: `Failed to fetch reputation: ${msg}` },
         { status: 500 }
       );
     }
@@ -179,9 +180,9 @@ export async function POST(req: Request) {
       for (const toolCall of assistantMessage.tool_calls) {
         if (toolCall.type !== "function") continue;
 
-        let input: any;
+        let input: Record<string, unknown>;
         try {
-          input = JSON.parse(toolCall.function.arguments);
+          input = JSON.parse(toolCall.function.arguments) as Record<string, unknown>;
         } catch {
           messages.push({
             role: "tool",
@@ -202,7 +203,9 @@ export async function POST(req: Request) {
           continue;
         }
 
-        const result = await runAgentTool(toolCall.function.name, input);
+        const result = await runAgentTool(toolCall.function.name, {
+          walletAddress: input.walletAddress,
+        });
         messages.push({ role: "tool", tool_call_id: toolCall.id, content: result });
       }
     }
@@ -211,9 +214,10 @@ export async function POST(req: Request) {
       reply: "Couldn't resolve that in time — try rephrasing.",
       viaModel: true,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Failed to process completion.";
     return NextResponse.json(
-      { error: `AI provider error: ${err.message || "Failed to process completion."}` },
+      { error: `AI provider error: ${msg}` },
       { status: 502 }
     );
   }

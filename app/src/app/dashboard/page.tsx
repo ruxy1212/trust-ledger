@@ -8,8 +8,9 @@ import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { useReadOnlyProgram } from "@/lib/anchor-client";
 import { fetchContractsAsClient, fetchContractsAsFreelancer } from "@/lib/fetch-contracts";
 import { lamportsToSol, shortAddress, isMilestoneSettled } from "@/lib/format";
+import type { ContractAccount } from "@/types/accounts";
 
-type ContractEntry = { publicKey: PublicKey; account: any };
+type ContractEntry = { publicKey: PublicKey; account: ContractAccount };
 
 export default function DashboardPage() {
   const { publicKey } = useWallet();

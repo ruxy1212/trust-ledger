@@ -77,8 +77,8 @@ export function ArbiterCard({
       }
 
       setEvaluation(data.verdict);
-    } catch (err: any) {
-      setError(err.message || String(err));
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }

@@ -1,4 +1,4 @@
-import { AnchorProvider, Program, setProvider } from "@anchor-lang/core";
+import { AnchorProvider, Idl, Program, setProvider } from "@anchor-lang/core";
 import { Keypair, PublicKey, SystemProgram, LAMPORTS_PER_SOL } from "@solana/web3.js";
 import {
   TOKEN_PROGRAM_ID,
@@ -29,8 +29,8 @@ describe("trust-ledger frontend smoke suite", () => {
   const provider = AnchorProvider.env();
   setProvider(provider);
 
-  // Cast IDL to any so @anchor-lang/core's strict literal Idl constraint matches JSON import
-  const program = new Program(IDL as any, provider);
+  // Cast IDL via unknown so @anchor-lang/core's strict literal Idl constraint matches JSON import
+  const program = new Program(IDL as unknown as Idl, provider);
   const client = (provider.wallet as { payer: Keypair }).payer;
   const freelancer = Keypair.generate();
 

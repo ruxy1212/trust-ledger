@@ -39,7 +39,7 @@ export async function checkRateLimit(
       });
 
       if (res.ok) {
-        const data = (await res.json()) as Array<{ result?: any }>;
+        const data = (await res.json()) as Array<{ result?: number | string | null }>;
         const count = typeof data[0]?.result === "number" ? data[0].result : 1;
         let ttl = typeof data[1]?.result === "number" ? data[1].result : -1;
 
