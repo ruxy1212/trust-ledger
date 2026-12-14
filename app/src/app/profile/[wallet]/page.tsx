@@ -9,7 +9,6 @@ import { shortAddress } from "@/lib/format";
 import { ReputationStat } from "@/components/ReputationStat";
 import { freelancerProfiles, reputationRecords } from "@/types/accounts";
 import Link from "next/link";
-import { useRouter } from '@bprogress/next/app'
 import BN from "bn.js";
 
 export default function ProfilePage({
@@ -18,7 +17,6 @@ export default function ProfilePage({
   params: Promise<{ wallet: string }>;
 }) {
   const { wallet } = use(params);
-  const router = useRouter();
   const program = useReadOnlyProgram();
   const { connection } = useConnection();
   const { publicKey } = useWallet();
