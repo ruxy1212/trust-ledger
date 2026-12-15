@@ -10,7 +10,7 @@ pub use constants::*;
 pub use instructions::*;
 pub use state::*;
 
-declare_id!("E68AQePth8MVtn2aHax23c6BWye8Mnw2fkDzCyTfqNEk");
+declare_id!("8Gku8AN3WKNuMfBYYf6iu8c6KHFJsZXB423DpuShwfs4");
 
 #[program]
 pub mod trust_ledger {
