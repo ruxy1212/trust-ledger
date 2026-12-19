@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useCallback, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useMemo, useState } from "react";
 import { PublicKey, SystemProgram } from "@solana/web3.js";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
@@ -39,12 +39,13 @@ export default function ContractPage({
   const [accepting, setAccepting] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  let contractPda: PublicKey | null = null;
-  try {
-    contractPda = new PublicKey(pda);
-  } catch {
-    contractPda = null;
-  }
+  const contractPda = useMemo(() => {
+    try {
+      return new PublicKey(pda);
+    } catch {
+      return null;
+    }
+  }, [pda]);
 
   const reload = useCallback(async () => {
     if (!contractPda) return;
@@ -62,8 +63,24 @@ export default function ContractPage({
   }, [readOnlyProgram, contractPda]);
 
   useEffect(() => {
-    reload();
-  }, [reload]);
+    if (!contractPda) return;
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const data = await contracts(readOnlyProgram).fetch(contractPda);
+        if (cancelled) return;
+        setContract(data as unknown as ContractView & { client: PublicKey; freelancer: PublicKey; amount: BN; tokenMint: PublicKey | null });
+        setLoadError(null);
+      } catch {
+        if (!cancelled) setLoadError("No contract found at that address.");
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [readOnlyProgram, contractPda]);
 
   if (!contractPda || loadError) {
     return (

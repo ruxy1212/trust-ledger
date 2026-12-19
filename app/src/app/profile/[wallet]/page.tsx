@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { useReadOnlyProgram } from "@/lib/anchor-client";
@@ -27,21 +27,19 @@ export default function ProfilePage({
   const [earnedVolume, setEarnedVolume] = useState<BN | undefined>(undefined);
   const [reputationScore, setReputationScore] = useState<BN | undefined>(undefined);
   const [hasBadge, setHasBadge] = useState(false);
-  const [notFound, setNotFound] = useState(false);
   const [copiedProfileLink, setCopiedProfileLink] = useState(false);
 
-  let walletPubkey: PublicKey | null = null;
-  try {
-    walletPubkey = new PublicKey(wallet);
-  } catch {
-    walletPubkey = null;
-  }
+  const walletPubkey = useMemo(() => {
+    try {
+      return new PublicKey(wallet);
+    } catch {
+      return null;
+    }
+  }, [wallet]);
 
   useEffect(() => {
-    if (!walletPubkey) {
-      setNotFound(true);
-      return;
-    }
+    if (!walletPubkey) return;
+    let cancelled = false;
     const w = walletPubkey;
 
     (async () => {
@@ -50,6 +48,7 @@ export default function ProfilePage({
         reputationRecords(program).fetchNullable(deriveReputationPda(w)),
         connection.getAccountInfo(deriveBadgeMintPda(w)),
       ]);
+      if (cancelled) return;
 
       setDisplayName(profile?.displayName ?? null);
       setCompletedCount(reputation?.completedCount ?? 0);
@@ -60,9 +59,13 @@ export default function ProfilePage({
       // approved milestone — its mere existence on chain IS "has a badge."
       setHasBadge(badgeMintInfo !== null);
     })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [program, connection, walletPubkey]);
 
-  if (!walletPubkey || notFound) {
+  if (!walletPubkey) {
     return (
       <div className="mx-auto max-w-md text-center py-20">
         <h2 className="font-display text-xl font-bold text-alter-primary">Invalid Wallet Address</h2>

@@ -18,21 +18,32 @@ export default function DashboardPage() {
 
   const [asClient, setAsClient] = useState<ContractEntry[]>([]);
   const [asFreelancer, setAsFreelancer] = useState<ContractEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedWallet, setLoadedWallet] = useState<string | null>(null);
 
   useEffect(() => {
     if (!publicKey) return;
-    setLoading(true);
+    let cancelled = false;
+    const walletKey = publicKey.toBase58();
+
     Promise.all([
       fetchContractsAsClient(program, publicKey),
       fetchContractsAsFreelancer(program, publicKey),
     ])
       .then(([c, f]) => {
+        if (cancelled) return;
         setAsClient(c);
         setAsFreelancer(f);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!cancelled) setLoadedWallet(walletKey);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [program, publicKey]);
+
+  const loading = !!publicKey && loadedWallet !== publicKey.toBase58();
 
   if (!publicKey) {
     return (

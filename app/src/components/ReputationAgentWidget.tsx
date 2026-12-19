@@ -42,15 +42,6 @@ export function ReputationAgentWidget() {
     };
   }, [open]);
 
-  // Invalidate cached auth when wallet disconnects or switches accounts
-  useEffect(() => {
-    if (!connected || !publicKey) {
-      setCachedAuth(null);
-    } else if (cachedAuth && cachedAuth.wallet !== publicKey.toBase58()) {
-      setCachedAuth(null);
-    }
-  }, [connected, publicKey, cachedAuth]);
-
   async function send() {
     const message = input.trim();
     if (!message || loading) return;
