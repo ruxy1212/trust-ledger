@@ -42,7 +42,7 @@ export default function RootLayout({
         <ClientWalletProvider>
           <Provider>
             <Nav />
-            <main className="mx-auto max-w-(--container-max) px-6 py-10">
+            <main className="bg-[#07080f70] backdrop-blur-[1px] mx-auto max-w-(--container-max) px-6 py-10">
               {children}
             </main>
             <ReputationAgentWidget />
