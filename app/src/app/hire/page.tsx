@@ -21,8 +21,15 @@ import {
   usdcToUnits,
 } from "@/lib/tokens";
 import { validateHireForm } from "@/lib/hire-validation";
+import { useUnsavedChangesGuard } from "@/lib/use-unsaved-changes";
 import BN from "bn.js";
 import HireForm from "@/components/HireForm";
+
+const DEFAULT_MILESTONE_DESCRIPTIONS = [
+  "Milestone 1: Project kickoff & architecture",
+  "Milestone 2: Core feature implementation",
+  "Milestone 3: Final delivery & QA",
+];
 
 export default function HirePage() {
   const { publicKey, sendTransaction } = useWallet();
@@ -38,13 +45,25 @@ export default function HirePage() {
   const [currency, setCurrency] = useState<"SOL" | "USDC">("SOL");
   const [amountInput, setAmountInput] = useState<string>("1");
   const [milestoneCount, setMilestoneCount] = useState<number>(3);
-  const [milestoneDescriptions, setMilestoneDescriptions] = useState<string[]>([
-    "Milestone 1: Project kickoff & architecture",
-    "Milestone 2: Core feature implementation",
-    "Milestone 3: Final delivery & QA",
-  ]);
+  const [milestoneDescriptions, setMilestoneDescriptions] = useState<string[]>(
+    DEFAULT_MILESTONE_DESCRIPTIONS
+  );
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+
+  const isDirty =
+    !submitted &&
+    status !== "submitting" &&
+    (mode !== "invite" ||
+      selectedWallet !== "" ||
+      pastedAddress !== "" ||
+      currency !== "SOL" ||
+      amountInput !== "1" ||
+      milestoneCount !== 3 ||
+      milestoneDescriptions.some((d, i) => d !== DEFAULT_MILESTONE_DESCRIPTIONS[i]));
+
+  useUnsavedChangesGuard(isDirty);
 
   useEffect(() => {
     fetchFreelancerOptions(readOnlyProgram)
@@ -162,6 +181,7 @@ export default function HirePage() {
         await sendTransaction(tx, connection);
       }
 
+      setSubmitted(true);
       router.push(`/contract/${contractPda.toBase58()}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
