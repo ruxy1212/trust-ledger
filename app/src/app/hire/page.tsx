@@ -173,7 +173,7 @@ export default function HirePage() {
     return (
       <div className="mx-auto max-w-md text-center p-4 md:p-6">
         <p className="mb-6 text-alter-secondary">
-          Connect a wallet to start a contract.
+          Connect a wallet to create a contract.
         </p>
         <WalletMultiButton />
       </div>
@@ -183,7 +183,7 @@ export default function HirePage() {
   return (
     <div className="mx-auto max-w-lg">
       <h1 className="font-display text-2xl font-bold text-alter-primary">
-        Start a contract
+        Create a contract
       </h1>
       <p className="mt-2 text-sm text-alter-secondary">
         Your funds move into an escrow vault the moment you sign. Nothing pays

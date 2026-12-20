@@ -88,7 +88,7 @@ export default function HireForm({
       {/* Currency Selector */}
       <div>
         <label className="text-sm text-alter-secondary mb-2 block font-medium">
-          Escrow Currency
+          Select Currency
         </label>
         <div className="grid grid-cols-2 gap-3">
           <button
